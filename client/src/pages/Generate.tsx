@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import type { IThumbnail } from '../assets/assets'
+import { colorSchemes, type AspectRatio,type IThumbnail, type ThumbnailStyle } from '../assets/assets'
 import SoftBackdrop from '../components/SoftBackdrop'
+import AspectRatioSelector from '../components/AspectRatioSelector'
 
 const Generate = () => {
 
@@ -11,6 +12,13 @@ const Generate = () => {
 
   const [thumbnail,setThumbnail]=useState<IThumbnail | null>(null)
    const [loading,setLoading]=useState(false)
+
+   const [aspectRatio,setAspectRatio] =useState<AspectRatio>('16:9')
+   const [colorSchemeId,setColorSchemeID] =useState<string>(colorSchemes[0].id)
+   const [style,setStyle] =useState<ThumbnailStyle>('Bold & Graphic')
+
+   const [styleDropdownOpen,setStyleDropdownOpen] =useState(false)
+
 
 
   return (
@@ -38,6 +46,8 @@ const Generate = () => {
                 </div>
               </div>
               {/*AspectRatioSelector*/}
+              <AspectRatioSelector value ={aspectRatio} 
+              onChange={setAspectRatio}/>
               {/*StyleSelector*/}
               {/*ColorSchemeSelector*/}
 
