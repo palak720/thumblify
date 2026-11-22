@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { colorSchemes, type AspectRatio,type IThumbnail, type ThumbnailStyle } from '../assets/assets'
 import SoftBackdrop from '../components/SoftBackdrop'
 import AspectRatioSelector from '../components/AspectRatioSelector'
+import StyleSelector from '../components/StyleSelector'
 
 const Generate = () => {
 
@@ -49,6 +50,7 @@ const Generate = () => {
               <AspectRatioSelector value ={aspectRatio} 
               onChange={setAspectRatio}/>
               {/*StyleSelector*/}
+              <StyleSelector value={style} onChange={setStyle} isOpen={styleDropdownOpen} setIsOpen={setStyleDropdownOpen}/>
               {/*ColorSchemeSelector*/}
 
                {/*Details*/}
