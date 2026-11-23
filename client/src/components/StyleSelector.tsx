@@ -1,5 +1,5 @@
 import { CpuIcon,ImageIcon, PenToolIcon,SquareIcon,  SparkleIcon, ChevronDownIcon } from "lucide-react";
-import type { ThumbnailStyle } from "../assets/assets"
+import { thumbnailStyles, type ThumbnailStyle } from "../assets/assets"
 
 
 const StyleSelector = ({value,onChange,isOpen,setIsOpen}:
@@ -41,9 +41,22 @@ const StyleSelector = ({value,onChange,isOpen,setIsOpen}:
             </div>
             <ChevronDownIcon className={['h-5 w-5 text-zinc-400 transition-transform',isOpen && 'rotate-180'].join('')}/>
         </button>
-
-        
-
+         
+         {isOpen &&(
+            <div className="absolute bottom-0 z-50 mt-1 w-full rounded-md border
+             border-white/12 bg-black/20 backdrop-blur-3xl shadow-lg">
+                {thumbnailStyles.map((style) =>(
+                    <button key={style} type="button" onClick={() =>{onChange(style); setIsOpen(false);}}
+                   className="flex w-full items-center gap-3  px-4 py-3 text-left  transiton hover:bg-black/30">
+                    <div className="mt-0.5">{styleIcons[style]}</div>
+                    <div>
+                        <p className="font-medium">{style}</p>
+                        <p className="text-sm text-zinc-400">{styleDescription[style]}</p>
+                    </div>
+                    </button>
+                ))} 
+               </div>
+         )}
     </div>
   )
 }

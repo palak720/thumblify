@@ -51,6 +51,7 @@ const Generate = () => {
               onChange={setAspectRatio}/>
               {/*StyleSelector*/}
               <StyleSelector value={style} onChange={setStyle} isOpen={styleDropdownOpen} setIsOpen={setStyleDropdownOpen}/>
+              
               {/*ColorSchemeSelector*/}
 
                {/*Details*/}
