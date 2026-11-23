@@ -4,6 +4,7 @@ import { colorSchemes, type AspectRatio,type IThumbnail, type ThumbnailStyle } f
 import SoftBackdrop from '../components/SoftBackdrop'
 import AspectRatioSelector from '../components/AspectRatioSelector'
 import StyleSelector from '../components/StyleSelector'
+import ColorSchemeSelector from '../components/ColorSchemeSelector'
 
 const Generate = () => {
 
@@ -15,7 +16,7 @@ const Generate = () => {
    const [loading,setLoading]=useState(false)
 
    const [aspectRatio,setAspectRatio] =useState<AspectRatio>('16:9')
-   const [colorSchemeId,setColorSchemeID] =useState<string>(colorSchemes[0].id)
+   const [colorSchemeId,setColorSchemeId] =useState<string>(colorSchemes[0].id)
    const [style,setStyle] =useState<ThumbnailStyle>('Bold & Graphic')
 
    const [styleDropdownOpen,setStyleDropdownOpen] =useState(false)
@@ -51,8 +52,10 @@ const Generate = () => {
               onChange={setAspectRatio}/>
               {/*StyleSelector*/}
               <StyleSelector value={style} onChange={setStyle} isOpen={styleDropdownOpen} setIsOpen={setStyleDropdownOpen}/>
-              
+
               {/*ColorSchemeSelector*/}
+              {/* ColorSchemeSelector */}
+             <ColorSchemeSelector value={colorSchemeId} onChange={setColorSchemeId} />
 
                {/*Details*/}
                <div className="space-y-2">
