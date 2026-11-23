@@ -42,6 +42,8 @@ const StyleSelector = ({value,onChange,isOpen,setIsOpen}:
             <ChevronDownIcon className={['h-5 w-5 text-zinc-400 transition-transform',isOpen && 'rotate-180'].join('')}/>
         </button>
 
+        
+
     </div>
   )
 }
