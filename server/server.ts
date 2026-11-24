@@ -1,6 +1,9 @@
 import "dotenv/config";
 import express, { Request, Response } from 'express';
 import cors from "cors";
+import connectDB from "./configs/db";
+
+await connectDB()
 
 const app = express();
 
