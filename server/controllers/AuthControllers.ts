@@ -2,21 +2,23 @@ import {Request,Response} from 'express'
 import User from '../models/User.js'
 import bcrypt from 'bcrypt';
 
+
+
 //controller For User Registration
 
-export const registration =async(req:Request,res:Response)=> {
+export const registerUser =async(req:Request,res:Response)=> {
     try{
         const {name,email,password} =req.body;
 
         //find user by email
         const user =await User.findOne({email});
-        if(User){
+        if(user){
             return res.status(400).json({message: 'User already exists'})
         }
 
         //Encrypt the password
         const salt =await bcrypt.genSalt(10)
-        const hashedPassword =await bcrypt.hash((password,salt))
+        const hashedPassword =await bcrypt.hash(password,salt)
 
         const newUser = new User({name,email,password:
             hashedPassword})
@@ -24,7 +26,7 @@ export const registration =async(req:Request,res:Response)=> {
 
         //setting user data in session
         req.session.isLoggedIn =true;
-        req.session.UserId =newUser._Id;
+        req.session.userId =newUser._id;
 
         return res.json({
             message:'Account created successfully',
@@ -50,10 +52,10 @@ export const loginUser = async(req:Request,res:Response)=>{
 
         //find user by email
          const user =await User.findOne({email});
-        if(!User){
+        if(!user){
             return res.status(400).json({message: 'Invalid Email and Password'})
         }
-        const isPasswordCorrect = await bcrypt.compare(password.user.password)
+        const isPasswordCorrect = await bcrypt.compare(password,user.password)
         if(!isPasswordCorrect){
             return res.status(400).json({message: 'Invalid Email and Password'})
 
@@ -62,10 +64,10 @@ export const loginUser = async(req:Request,res:Response)=>{
 
         //setting user data in session
         req.session.isLoggedIn =true;
-        req.session.UserId =user._id;
+        req.session.userID=user._id;
 
         return res.json({
-            message:'Account created successfully',
+            message:'Login succesfully',
             user:{
                 _id:user._id,
                 name:user.name,
@@ -84,19 +86,19 @@ export const logoutUser = async(req:Request,res:Response)=>{
     req.session.destroy((error:any)=>{
         if(error){
             console.log(error)
-             return res.status(400).json({message: 'error.message'})
+             return res.status(500).json({message: 'error.message'})
             
         }
     })
-     return res.json(400).json({message: 'Logout successful'})
+     return res.json({message: 'Logout successful'})
 }
 
 //Controller For User Verify
 export const verifyUser = async(req:Request,res:Response)=>{
     try{
-        const { userId } =req.session;
+        const { userId } = req.session;
 
-        const user =await User.findById(userId.select('-password'))
+        const user =await User.findById(userId).select('-password')
 
         if(!user){
              return res.status(400).json({message: 'Invalid user'})
@@ -108,12 +110,6 @@ export const verifyUser = async(req:Request,res:Response)=>{
         res.status((500)).json({message:error.message})
     }
 }
-
-
-       
-
-    
-    
 
 
 
