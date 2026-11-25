@@ -92,9 +92,21 @@ export const logoutUser = async(req:Request,res:Response)=>{
 }
 
 //Controller For User Verify
-export const logoutUser = async(req:Request,res:Response)=>{
-    
+export const verifyUser = async(req:Request,res:Response)=>{
+    try{
+        const { userId } =req.session;
 
+        const user =await User.findById(userId.select('-password'))
+
+        if(!user){
+             return res.status(400).json({message: 'Invalid user'})
+        }
+
+        return res.json({user});
+    }catch(error:any){
+        console.log(error);
+        res.status((500)).json({message:error.message})
+    }
 }
 
 
