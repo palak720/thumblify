@@ -2,7 +2,7 @@ import "dotenv/config";
 import express, { Request, Response } from 'express';
 import cors from "cors";
 import connectDB from "./configs/db";
-import sessions  from 'express-session'
+import session  from 'express-session'
 import MongoStore from "connect-mongo";
 
 
