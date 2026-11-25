@@ -40,3 +40,68 @@ export const registration =async(req:Request,res:Response)=> {
         res.status((500)).json({message:error.message})
     }
 }
+
+//Controllers For User Login
+
+export const loginUser = async(req:Request,res:Response)=>{
+    try{
+        const {email,password} =req.body;
+
+
+        //find user by email
+         const user =await User.findOne({email});
+        if(!User){
+            return res.status(400).json({message: 'Invalid Email and Password'})
+        }
+        const isPasswordCorrect = await bcrypt.compare(password.user.password)
+        if(!isPasswordCorrect){
+            return res.status(400).json({message: 'Invalid Email and Password'})
+
+        }
+        
+
+        //setting user data in session
+        req.session.isLoggedIn =true;
+        req.session.UserId =user._id;
+
+        return res.json({
+            message:'Account created successfully',
+            user:{
+                _id:user._id,
+                name:user.name,
+                email:user.email
+            }
+        })
+
+    }catch(error:any){
+        console.log(error);
+        res.status((500)).json({message:error.message})
+    }
+}   
+
+// Controllers For User Logout
+export const logoutUser = async(req:Request,res:Response)=>{
+    req.session.destroy((error:any)=>{
+        if(error){
+            console.log(error)
+             return res.status(400).json({message: 'error.message'})
+            
+        }
+    })
+     return res.json(400).json({message: 'Logout successful'})
+}
+
+//Controller For User Verify
+export const logoutUser = async(req:Request,res:Response)=>{
+    
+
+}
+
+
+       
+
+    
+    
+
+
+
