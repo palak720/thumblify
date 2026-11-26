@@ -28,7 +28,12 @@ app.use(session({
     secret:process.env.SESSION_SECRET as string,
     resave:false,
     saveUninitialized:false,
-    cookie:{maxAge:1000*60**60*24*15},//15 days
+    cookie:
+    {maxAge:1000*60*60*24*15,
+         httpOnly: true,
+        secure: false,
+        sameSite: 'lax'
+    },//15 days
     store:MongoStore.create({
         mongoUrl:process.env.MONGODB_URI as string,
         collectionName:'sessions'

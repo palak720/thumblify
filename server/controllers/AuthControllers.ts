@@ -64,7 +64,7 @@ export const loginUser = async(req:Request,res:Response)=>{
 
         //setting user data in session
         req.session.isLoggedIn =true;
-        req.session.userID=user._id;
+        req.session.userId=user._id;
 
         return res.json({
             message:'Login succesfully',
