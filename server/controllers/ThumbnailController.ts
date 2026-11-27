@@ -132,8 +132,16 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
 
         res.json({message: 'Thumbnail Generated'})
 
-    }catch(error){
-
+        //remove image file from disk
+        fs.unlinkSync(filePath)
+    }catch(error:any){
+        console.log(error);
+        res.status(500).json({message:error.message});
     }
 }
-    
+
+// Controllers for thumbnail delection
+
+export const deleteThumbnail =async  (req: Request,res: Response)=>{
+        
+}
