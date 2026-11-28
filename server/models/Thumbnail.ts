@@ -1,4 +1,4 @@
-import monggose from 'mongoose';
+import mongoose from 'mongoose';
 
 export interface IThumbnail extends Document{
     userId: string;
