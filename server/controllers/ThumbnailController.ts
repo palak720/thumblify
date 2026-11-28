@@ -32,16 +32,17 @@ const colorSchemeDescriptions = {
 export const generateThumbnail =async  (req: Request,res: Response)=>{
     try{
         const{userId} =req.session;
-        const {title, prompt: user_prompt, style, aspect_ratio, color_Scheme,
+        const {title, description, prompt: user_prompt, style, aspect_ratio, color_scheme,
             text_overlay} =req.body;
         
         const thumbnail =await Thumbnail.create({
             userId,
             title,
+            description,
             user_prompt,
             style,
             aspect_ratio,
-            color_Scheme,
+            color_scheme,
             text_overlay,
             isGenerating: true
         })
@@ -59,19 +60,19 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
             },
             safetySettings :[
                 
-                    {category :HarmCategory,HARM_CATEGORY_HATE_SPEECH,
-                    threshold :HarmBlockMethod.OFF},
+                    {category :HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+                    threshold : HarmBlockThreshold.OFF},
 
                     {category :HarmCategory.
                         HARM_CATEGORY_DANGEROUS_CONTENT,
-                    threshold :HarmBlockMethod.OFF},
+                    threshold :HarmBlockThreshold.OFF},
 
                     {category :HarmCategory.
                         HARM_CATEGORY_SEXUALLY_EXPLICIT,
-                    threshold :HarmBlockMethod.OFF},
+                    threshold : HarmBlockThreshold.OFF},
 
-                    {category :HarmCategory,HARM_CATEGORY_HARASSMENT,
-                    threshold :HarmBlockMethod.OFF },
+                    {category :HarmCategory.HARM_CATEGORY_HARASSMENT,
+                    threshold :HarmBlockThreshold.OFF },
 
             ]
         }
@@ -79,10 +80,11 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
         let prompt =`create a ${stylePrompts [style as  keyof typeof stylePrompts]}
          for "${title}"`;
 
-         if(color_Scheme){
-            prompt +=`Use a ${colorSchemeDescriptions[ color_Scheme as keyof typeof colorSchemeDescriptions
-                 ]} color_Schema. `
-         }
+        if (color_scheme) {
+            prompt += `Use a ${colorSchemeDescriptions[
+               color_scheme as keyof typeof colorSchemeDescriptions
+            ]} color scheme. `;
+        }
 
          if(user_prompt){
             prompt +=`Additional details :${user_prompt}.`
@@ -94,7 +96,7 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
 
         //Generate the image using the ai model
          const response :any= await ai.models.generateContent({
-            modal,
+            model,
             contents:[prompt],
             config :generationConfig
          })

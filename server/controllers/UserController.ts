@@ -4,7 +4,7 @@ import  Thumbnail from '../models/Thumbnail.js'
 
 //Controller to get All User Thumbnail
 
-export const getUserThumbnail =async(req: Request,res:Response)=>{
+export const getUsersThumbnails =async(req: Request,res:Response)=>{
     try{
         const{userId} =req.session;
 
