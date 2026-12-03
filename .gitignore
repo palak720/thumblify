@@ -1,4 +1,12 @@
-node_modules/
+# Environment variables
 .env
-dist/
-build/
+.env.*
+**/.env
+**/.env.*
+
+# Allow example files
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
