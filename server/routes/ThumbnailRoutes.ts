@@ -3,6 +3,7 @@ import  {deleteThumbnail,generateThumbnail} from '../controllers/ThumbnailContro
 
 const ThumbnailRouter =express.Router();
 
+//console.log('ThumbnailRoutes file loaded');
 ThumbnailRouter.post('/generate', generateThumbnail)
 ThumbnailRouter.delete('/delete/:id' ,deleteThumbnail)
 

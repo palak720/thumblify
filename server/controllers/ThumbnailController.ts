@@ -1,11 +1,18 @@
 import {Request ,Response} from 'express';
 import Thumbnail from '../models/Thumbnail.js';
-import { GenerateContentConfig,HarmBlockThreshold, HarmCategory } from '@google/genai';
-import { HarmBlockMethod } from '@google/genai';
+
+/*import { GenerateContentConfig,HarmBlockThreshold, HarmCategory } from '@google/genai';
+import { HarmBlockMethod } from '@google/genai';*/
 import ai from '../configs/ai.js';
+
 import  path from 'path';
 import fs from 'fs';
-import {v2 as cloudinary} from 'cloudinary';
+//import {v2 as cloudinary} from 'cloudinary';
+import cloudinary from '../configs/cloudinary.js';
+
+cloudinary.config({
+    debug: true
+});
 
 
 const stylePrompts = {
@@ -47,7 +54,7 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
             isGenerating: true
         })
 
-        const model ='gemini-3-pro-image-preview';
+        /*const model ='gemini-3-pro-image-preview';
 
         const generationConfig :GenerateContentConfig ={
             maxOutputTokens :3276,
@@ -75,7 +82,7 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
                     threshold :HarmBlockThreshold.OFF },
 
             ]
-        }
+        }*/
 
         let prompt =`create a ${stylePrompts [style as  keyof typeof stylePrompts]}
          for "${title}"`;
@@ -94,14 +101,30 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
           designed to maximize click-through rate.Make it bold,professinal,and impossible
           to ignore.`
 
-        //Generate the image using the ai model
+
+
+        /*Generate the image using the ai model
          const response :any= await ai.models.generateContent({
             model,
             contents:[prompt],
             config :generationConfig
-         })
+         })*/
 
-         // Check if the response is  valid
+
+         // Generate image using Cloudflare Workers AI
+          console.log('Starting Cloudflare image generation');
+
+         const finalBuffer: Buffer = await ai.generateImage(
+           prompt,
+            aspect_ratio || '16:9'
+        );
+
+        console.log('Cloudflare image generated:', finalBuffer.length);
+
+
+
+
+         /*Check if the response is  valid
          if(!response?.candidate?.[0].content?.parts){
             throw new Error ('Unexpected response')
          }
@@ -114,9 +137,14 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
             if(part.inlineData){
                 finalBuffer =Buffer.from(part.inlineData.data,'base64')
             }
-        }
-        const filename ='final-output-${Date.now()}.png';
-        const filePath =path.join('image',filename);
+        }*/
+
+        //const filename ='final-output-${Date.now()}.png';
+
+        const filename = `final-output-${Date.now()}.png`;
+        const filePath =path.join('images',filename);
+
+
 
 
         //Create  the  image directory if it does not exist
@@ -125,10 +153,89 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
         //Write the final image to the file
         fs.writeFileSync(filePath,finalBuffer!);
 
+        console.log('Image saved locally:', filePath);
+
+       /* const config = cloudinary.config();
+
+       console.log('Cloudinary config check:', {
+       cloudNameLoaded: Boolean(config.cloud_name),
+      apiKeyLoaded: Boolean(config.api_key),
+      apiSecretLoaded: Boolean(config.api_secret)
+});
+
+console.log('Checking Cloudinary authentication...');
+
+try {
+    const pingResult = await cloudinary.api.ping();
+    console.log('Cloudinary authentication successful:', pingResult);
+} catch (error: any) {
+    console.error('Cloudinary authentication failed:', {
+        message: error.message,
+        http_code: error.http_code,
+        name: error.name
+    });
+}
+
+
+
+console.log('Starting Cloudinary upload');
+
+
+
         const uploadResult =await cloudinary.uploader.upload
         (filePath,{resource_type:'image'})
 
-        thumbnail.image_url =uploadResult.url;
+        console.log('Cloudinary upload successful:', uploadResult.secure_url);*/
+
+
+const config = cloudinary.config();
+
+const formData = new FormData();
+
+const imageBuffer = fs.readFileSync(filePath);
+
+formData.append(
+    'file',
+    new Blob([imageBuffer], { type: 'image/png' }),
+    filename
+);
+
+const auth = Buffer.from(
+    `${config.api_key}:${config.api_secret}`
+).toString('base64');
+
+const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${config.cloud_name}/image/upload`,
+    {
+        method: 'POST',
+        headers: {
+            Authorization: `Basic ${auth}`
+        },
+        body: formData
+    }
+);
+
+const responseBody = await response.text();
+
+console.log('Cloudinary raw upload response:', {
+    status: response.status,
+    cldError: response.headers.get('x-cld-error'),
+    body: responseBody
+});
+
+if (!response.ok) {
+    throw new Error(
+        `Cloudinary upload failed (${response.status}): ${responseBody}`
+    );
+}
+
+const uploadResult = JSON.parse(responseBody);
+
+console.log('Cloudinary upload successful:', uploadResult.secure_url);
+
+
+
+        thumbnail.image_url =uploadResult.secure_url;
         thumbnail.isGenerating =false;
         await thumbnail.save()
 
@@ -136,10 +243,25 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
 
         //remove image file from disk
         fs.unlinkSync(filePath)
-    }catch(error:any){
+    /*}catch(error:any){
         console.log(error);
         res.status(500).json({message:error.message});
-    }
+    }*/
+
+        } catch(error:any){
+    console.error('Cloudinary upload error:', {
+        message: error.message,
+        http_code: error.http_code,
+        name: error.name,
+        details: error.error,
+        response: error.response?.body
+    });
+
+    res.status(500).json({message: error.message});
+}
+
+     
+
 }
 
 // Controllers for thumbnail delection

@@ -52,11 +52,20 @@ app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
 });
 
+app.post('/test-api', (req, res) => {
+    console.log('TEST API HIT');
+    res.json({ message: 'Test API Working!' });
+});
+
+
+
 app.use('/api/auth', AuthRouter)
+
+console.log('Thumbnail route registered');
 app.use('/api/thumbnail', ThumbnailRouter)
 app.use('/api/user',UserRouter)
 
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 4000;
 
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
