@@ -3,8 +3,6 @@ import type { IUser } from "../assets/assets";
 import api from "../configs/api";
 import { toast } from "react-hot-toast/headless";
 
-const AuthContext = createContext()
-
 
 interface AuthContextProps {
     isLoggedIn: boolean;
@@ -34,9 +32,9 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
 
 
 
-    const signUp =async ({name, email,password}:{name: string; email: string; password: string})=>{
+    const signup =async ({name, email,password}:{name: string; email: string; password: string})=>{
         try{
-            const {data} =await api.post('./api/auth/register', {name,
+            const {data} =await api.post('/api/auth/register', {name,
                 email,password});
                 if(data.user){
                     setUser(data.user as IUser)
@@ -51,7 +49,7 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
 
     const login =async ({ email,password}:{ email: string; password: string})=>{
          try{
-            const {data} =await api.post('./api/auth/login', {
+            const {data} =await api.post('/api/auth/login', {
                 email,password});
                 if(data.user){
                     setUser(data.user as IUser)
@@ -67,7 +65,7 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
 
     const logout =async ()=>{
          try{
-            const {data} =await api.post('./api/auth/logout');
+            const {data} =await api.post('/api/auth/logout');
             setUser(null)
             setIsLoggedIn(false)
             toast.success(data.message)
@@ -80,7 +78,7 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
 // Implement the fetch user
     const fetchUser =async ()=>{
         try{
-            const {data} =await api.get('./api/auth/verify');
+            const {data} =await api.get('/api/auth/verify');
             if(data.user){
                 setUser(data.user as IUser)
                 setIsLoggedIn(true)
@@ -96,15 +94,14 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
         })();
     },[])
 
-    const  value ={
+    const  value: AuthContextProps ={
         user,setUser,
         isLoggedIn,setIsLoggedIn,
-        signUp,login,logout,fetchUser
-
+        signup,login,logout
     }
 
     return(
-        <AuthContext.Provider value={{}}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     )
