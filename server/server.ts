@@ -13,7 +13,7 @@ import UserRouter from "./routes/UserRoutes.js";
 declare module 'express-session'{
     interface SessionData{
         isLoggedIn:boolean;
-        userID:string
+        userId:string
     }
 }
 
@@ -23,7 +23,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin:['https://localhost:5173'],
+    origin:['http://localhost:5173'],
     credentials:true
 }))  
 

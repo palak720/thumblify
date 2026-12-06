@@ -90,6 +90,7 @@ export const logoutUser = async(req:Request,res:Response)=>{
             
         }
     })
+
      return res.json({message: 'Logout successful'})
 }
 
