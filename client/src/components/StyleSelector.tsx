@@ -25,8 +25,8 @@ const StyleSelector = ({value,onChange,isOpen,setIsOpen}:
    
   return (
     <div className="relative space-y-3 dark">
-        <lable className='block text-sm font-medium
-        text-zinc-200'>Thumbnail Style</lable>
+        <label className='block text-sm font-medium
+        text-zinc-200'>Thumbnail Style</label>
 
         <button type="button" onClick={() =>setIsOpen(!isOpen)}
             className="flex w-full items-center justify-between rounded -md border px-4
