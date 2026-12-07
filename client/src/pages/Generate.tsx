@@ -1,15 +1,31 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { colorSchemes, dummyThumbnails, type AspectRatio,type IThumbnail, type ThumbnailStyle } from '../assets/assets'
 import SoftBackdrop from '../components/SoftBackdrop'
 import AspectRatioSelector from '../components/AspectRatioSelector'
 import StyleSelector from '../components/StyleSelector'
 import ColorSchemeSelector from '../components/ColorSchemeSelector'
 import PreviewPanel from '../components/PreviewPanel'
+import { useAuth } from '../context/AuthContext'
+import { toast } from 'react-hot-toast/headless'
+import api from '../configs/api'
+
+interface GenerateThumbnailPayload {
+  title: string
+  prompt: string
+  aspect_ratio: AspectRatio
+  color_scheme: string
+  text_overlay: boolean
+}
 
 const Generate = () => {
 
   const {id} = useParams();
+  const {pathname} =useNavigate()
+  const navigate = useNavigate()
+  const {isLoggedIn}= useAuth()
+  
+
   const [title,settitle]=useState('')
    const [additionalDetails,setadditionalDetails]=useState('')
 
@@ -23,29 +39,58 @@ const Generate = () => {
    const [styleDropdownOpen,setStyleDropdownOpen] =useState(false)
 
    const handleGenerate = async () =>{
+       if(!isLoggedIn) return toast.error('Please loginto generate thumbnails')
+          if(!title.trim()) return toast.error('Title is required')
+              setLoading(true)
 
+        const api_payload = {
+            title,
+            prompt: additionalDetails,
+            aspect_ratio: aspectRatio,
+            color_scheme: colorSchemeId,
+            text_overlay :true,
+          }
+          const {data} = await api.post('/api/thumbnail/generate', api_payload);
+          if(data.thumbnail){
+            navigate('/generate/'+data.thumbnail._id);
+            toast.success(data.message)
+        }
    }
 
    const fetchThumbnail =async () => {
-       if(id){
-        const thumbnail :any =dummyThumbnails.find((thumbnail)=> thumbnail._id === id);
-        setThumbnail(thumbnail)
-        setadditionalDetails(thumbnail.user_prompt)
-        settitle(thumbnail.title)
-        setColorSchemeId(thumbnail.color_scheme)
-        setAspectRatio(thumbnail.aspect_ratio)
-        setStyle(thumbnail.style)
-        setLoading(false)
-
-       }
+      try{
+       const {data} = await api.get('/api/user/thumbnail/ ${id}');
+       setThumbnail(data?.thumbnail as IThumbnail);
+       setLoading(!data?.thumbnail?.image_url);
+       setadditionalDetails(data?.thumbnail?.user_prompt)
+       setTitle(data?.thumbnail?.title)
+       setColorSchemeId(data?.thumbnail?.color_scheme)
+       setAspectRatio(data?.thumbnail?.aspect_ratio)
+       setStyle(data?.thumbnail?.style)
+      }catch(error:any){
+      console.log(error);
+      toast.error(error?.response?.data?.message || error.message)
+      }
   }
 
    useEffect(()=>{
-    if(id){
+    if(isLoggedIn && id){
       fetchThumbnail();
     }
+    if(id && loading && isLoggedIn){
+      const interval =setInterval(() =>{
+        fetchThumbnail()
+      },5000);
+      return () => clearInterval(interval);
+    }
+   },[id,loading,isLoggedIn])
 
-   },[id])
+   useEffect(()=> {
+    if(!id && thumbnail){
+      setThumbnail(null)
+    }
+
+    },[pathname])
 
 
 
