@@ -1,13 +1,15 @@
-import { MenuIcon, XIcon } from "lucide-react";
+import { MenuIcon, XIcon, UserRound  } from "lucide-react";
 import { useState } from "react";
 import { motion } from "motion/react";
 import {Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
-    const {isloggedIn, user, logout} = useAuth()
+    const {isLoggedIn, user, logout} = useAuth()
     const [isOpen, setIsOpen] = useState(false);
     const navigate =useNavigate()
+
+    const [profileOpen, setProfileOpen] = useState(false);
 
     return (
         <>
@@ -26,7 +28,7 @@ export default function Navbar() {
                      <Link to ='/generate' className="hover:text-pink-500 transition">Generate</Link>
                        
                        {
-                        isloggedIn ?  <Link to ='/my-generation' className="hover:text-pink-500 transition">
+                        isLoggedIn ?  <Link to ='/my-generation' className="hover:text-pink-500 transition">
                             My Generations</Link>
                             : <Link to ='#' className="hover:text-pink-500 transition">
                             About</Link>
@@ -35,7 +37,7 @@ export default function Navbar() {
                 </div>
 
                 <div className=" md:flex items-center gap-2">
-                    {isloggedIn ? (
+                    {isLoggedIn ? (
                         <div className="relative group">
                             <button className ="rounded-full size-8 bg-white/20 border-2 border-white/20" >
                             {user?.name.charAt(0).toUpperCase()}
@@ -63,13 +65,13 @@ export default function Navbar() {
             <div className={`fixed inset-0 z-100 bg-black/40 backdrop-blur flex flex-col items-center justify-center text-lg gap-8 md:hidden transition-transform duration-400 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
                 <Link onClick={() => setIsOpen(false)} to='/'>Home</Link>
                  <Link onClick={() => setIsOpen(false)} to ='/generate' >Generate</Link>
-                 {isloggedIn ?  <Link onClick={() => setIsOpen(false)} to ='/my-generation'>
+                 {isLoggedIn ?  <Link onClick={() => setIsOpen(false)} to ='/my-generation'>
                  My Generations</Link>
                  :<Link onClick={() => setIsOpen(false)} to ='#'>
                About</Link>}
 
                        <Link onClick={() => setIsOpen(false)} to ='#' >Contact us</Link>
-                       {isloggedIn
+                       {isLoggedIn
                        ? <button onClick ={() =>{setIsOpen(false); logout();}}>Logout</button>
                     :<Link onClick={() => setIsOpen(false)} to ='/login' >Login</Link>}
 

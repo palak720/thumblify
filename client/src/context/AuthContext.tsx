@@ -1,7 +1,7 @@
 import {createContext, useContext, useEffect, useState} from "react";
 import type { IUser } from "../assets/assets";
 import api from "../configs/api";
-import { toast } from "react-hot-toast/headless";
+import { toast } from "react-hot-toast";
 
 
 interface AuthContextProps {
