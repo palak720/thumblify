@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { colorSchemes, dummyThumbnails, type AspectRatio,type IThumbnail, type ThumbnailStyle } from '../assets/assets'
 import SoftBackdrop from '../components/SoftBackdrop'
 import AspectRatioSelector from '../components/AspectRatioSelector'
@@ -21,12 +21,12 @@ interface GenerateThumbnailPayload {
 const Generate = () => {
 
   const {id} = useParams();
-  const {pathname} =useNavigate()
+  const {pathname} =useLocation()
   const navigate = useNavigate()
   const {isLoggedIn}= useAuth()
   
 
-  const [title,settitle]=useState('')
+  const [title,setTitle]=useState('')
    const [additionalDetails,setadditionalDetails]=useState('')
 
   const [thumbnail,setThumbnail]=useState<IThumbnail | null>(null)
@@ -44,12 +44,18 @@ const Generate = () => {
               setLoading(true)
 
         const api_payload = {
-            title,
+            title: title.trim(),
+            description: additionalDetails.trim() || title.trim(),
             prompt: additionalDetails,
+             style: style,
             aspect_ratio: aspectRatio,
             color_scheme: colorSchemeId,
             text_overlay :true,
           }
+
+          console.log("Sending API Payload:", api_payload);
+
+
           const {data} = await api.post('/api/thumbnail/generate', api_payload);
           if(data.thumbnail){
             navigate('/generate/'+data.thumbnail._id);
@@ -59,7 +65,7 @@ const Generate = () => {
 
    const fetchThumbnail =async () => {
       try{
-       const {data} = await api.get('/api/user/thumbnail/ ${id}');
+       const {data} = await api.get('/api/user/thumbnail/${id}');
        setThumbnail(data?.thumbnail as IThumbnail);
        setLoading(!data?.thumbnail?.image_url);
        setadditionalDetails(data?.thumbnail?.user_prompt)
@@ -111,8 +117,8 @@ const Generate = () => {
             <div className="space-y-5">
               {/*TITLE INPUR*/}
               <div className= "space-y-2">
-                <label className ="block text-sm font-medium">Title or Topin</label>
-                <input type ="text" value={title} onChange={(e)=>settitle(e.target.value)} maxLength={100} placeholder='e.g., 10 Tips for Better Sleep'
+                <label className ="block text-sm font-medium">Title or Topic</label>
+                <input type ="text" value={title} onChange={(e)=>setTitle(e.target.value)} maxLength={100} placeholder='e.g., 10 Tips for Better Sleep'
                 className="w-full px-4 py-3 rounded-lg border-white/12 bg-black/20 text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-pink-500"/>
                 <div className="flex justify-end">
                   <span className="text-xs text-zinc-400">{title.length}/100</span>

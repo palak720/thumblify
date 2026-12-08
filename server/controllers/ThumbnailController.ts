@@ -38,9 +38,25 @@ const colorSchemeDescriptions = {
 
 export const generateThumbnail =async  (req: Request,res: Response)=>{
     try{
+
+        //console.log("🔥 GENERATE THUMBNAIL CONTROLLER HIT 🔥");
+
         const{userId} =req.session;
         const {title, description, prompt: user_prompt, style, aspect_ratio, color_scheme,
             text_overlay} =req.body;
+
+
+            if (!title || !description || !style) {
+    return res.status(400).json({
+        message: "Title, description and style are required",
+        received: req.body
+    });
+
+}
+         /*console.log("BACKEND RECEIVED BODY:", req.body);
+
+        console.log("DESCRIPTION:", description);
+        console.log("STYLE:", style);*/
         
         const thumbnail =await Thumbnail.create({
             userId,
