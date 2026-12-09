@@ -38,9 +38,6 @@ const colorSchemeDescriptions = {
 
 export const generateThumbnail =async  (req: Request,res: Response)=>{
     try{
-
-        //console.log("🔥 GENERATE THUMBNAIL CONTROLLER HIT 🔥");
-
         const{userId} =req.session;
         const {title, description, prompt: user_prompt, style, aspect_ratio, color_scheme,
             text_overlay} =req.body;
@@ -128,17 +125,11 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
 
 
          // Generate image using Cloudflare Workers AI
-          console.log('Starting Cloudflare image generation');
 
          const finalBuffer: Buffer = await ai.generateImage(
            prompt,
             aspect_ratio || '16:9'
         );
-
-        console.log('Cloudflare image generated:', finalBuffer.length);
-
-
-
 
          /*Check if the response is  valid
          if(!response?.candidate?.[0].content?.parts){
@@ -168,8 +159,6 @@ export const generateThumbnail =async  (req: Request,res: Response)=>{
 
         //Write the final image to the file
         fs.writeFileSync(filePath,finalBuffer!);
-
-        console.log('Image saved locally:', filePath);
 
        /* const config = cloudinary.config();
 
@@ -247,18 +236,22 @@ if (!response.ok) {
 
 const uploadResult = JSON.parse(responseBody);
 
-console.log('Cloudinary upload successful:', uploadResult.secure_url);
-
-
-
         thumbnail.image_url =uploadResult.secure_url;
         thumbnail.isGenerating =false;
+
+        console.log("Saving thumbnail to MongoDB...");
+
         await thumbnail.save()
 
-        res.json({message: 'Thumbnail Generated'})
+        //res.json({message: 'Thumbnail Generated'})
 
         //remove image file from disk
         fs.unlinkSync(filePath)
+
+        return res.status(200).json({
+    message: "Thumbnail Generated",
+    thumbnail: thumbnail
+});
     /*}catch(error:any){
         console.log(error);
         res.status(500).json({message:error.message});

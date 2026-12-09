@@ -53,9 +53,6 @@ const Generate = () => {
             text_overlay :true,
           }
 
-          console.log("Sending API Payload:", api_payload);
-
-
           const {data} = await api.post('/api/thumbnail/generate', api_payload);
           if(data.thumbnail){
             navigate('/generate/'+data.thumbnail._id);
@@ -65,7 +62,7 @@ const Generate = () => {
 
    const fetchThumbnail =async () => {
       try{
-       const {data} = await api.get('/api/user/thumbnail/${id}');
+      const {data} = await api.get(`/api/user/thumbnail/${id}`);
        setThumbnail(data?.thumbnail as IThumbnail);
        setLoading(!data?.thumbnail?.image_url);
        setadditionalDetails(data?.thumbnail?.user_prompt)
