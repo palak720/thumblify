@@ -23,7 +23,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin:['http://localhost:5173','http://localhost:4000',"https://thumblify-012.vercel.app/"],
+    origin:['http://localhost:5173',"https://thumblify-012.vercel.app/"],
     credentials:true
 }))  
 
@@ -32,10 +32,11 @@ app.use(session({
     resave:false,
     saveUninitialized:false,
     cookie:
-    {maxAge:1000*60*60*24*15,
+    {maxAge:1000*60*60*24*7,
          httpOnly: true,
-        secure: false,
-        sameSite: 'lax'
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'none',
+        path:'/'
     },//15 days
     store:MongoStore.create({
         mongoUrl:process.env.MONGODB_URI as string,
