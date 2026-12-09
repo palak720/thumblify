@@ -1,11 +1,15 @@
 import React, { useState,useEffect } from 'react'
 import SoftBackdrop from '../components/SoftBackdrop'
-import { dummyThumbnails, type IThumbnail } from '../assets/assets'
+import { type IThumbnail } from '../assets/assets'
 import { useNavigate,Link } from 'react-router-dom'
 import { TrashIcon,DownloadIcon, ArrowUpRightIcon } from 'lucide-react'
+import { toast } from 'react-hot-toast'
+import api from '../configs/api'
+import { useAuth } from '../context/AuthContext'
 
 const MyGeneration = () => {
 
+  const { isLoggedIn,authLoading } = useAuth()
   const navigate =useNavigate()
 
   const aspectRatioClassMap : Record<string,string>  ={
@@ -18,22 +22,48 @@ const MyGeneration = () => {
   const [loading,setLoading] =useState(false)
 
   const fetchThumnails =async () =>{
-    setThumbnails(dummyThumbnails as unknown as IThumbnail[])
-    setLoading(false)
+    try{
+      setLoading(true)
+      const {data} = await api.get('/api/user/thumbnails')
+
+      setThumbnails(data.thumbnails ||  data.thumbnail || [])
+    } catch(error :any){
+      console.error(error);
+      toast.error(error?.response?.data?.message || error.message)
+    } 
+    finally {
+      setLoading(false)
+    }
   }
 
   const handleDownload =(image_url: string)=>{
-    window.open(image_url ,'_blank')
+       const link = document.createElement('a');
+            link.href = image_url.replace('upload/', 'upload/fl_attachment/');
+            document.body.appendChild(link);
+            link.click();
+            link.remove()
   }
 
 
   const handleDelete =async (id:string)=> {
-    console.log(id)
+    try{
+      const confirm =window.confirm('Are you sure want to delete this thumbnail')
+      if(!confirm) return;
+      const {data} =await api.delete(`/api/thumbnail/delete/${id}`)
+      toast.success(data.message)
+      setThumbnails(thumbnails.filter((t) => t._id !== id));
+    }catch(error :any){
+      console.error(error);
+      toast.error(error?.response?.data?.message || error.message)
+    } 
   }
 
   useEffect(()=>{
-    fetchThumnails()
-  },[])
+    if(isLoggedIn){
+    fetchThumnails();
+    }
+  },[isLoggedIn])
+
 
 
   return (
@@ -57,7 +87,8 @@ const MyGeneration = () => {
         )}
 
         {/*Empty State*/}
-        {!loading && thumbnails.length === 0 &&(
+        {/*{!loading && thumbnails.length === 0 &&(*/}
+        {!authLoading && !loading && isLoggedIn && thumbnails.length === 0 && (
           <div className='text-center py-24'>
             <h3 className='text-lg font-semibold text-zinc-200'> No thumbnails yet
             </h3>
@@ -107,12 +138,13 @@ const MyGeneration = () => {
                    <div onClick={(e) =>e.stopPropagation()} className='absolute bottom-2 right-2 max-sm:flex
                    sm:hidden group-hover:flex gap-1.5'>
 
-                    <TrashIcon onClick={() => handleDownload(thumb.image_url!)}
+                    <TrashIcon onClick={() => handleDelete(thumb._id)}
                      className="size-6 bg-black/50 p-1 rounded hover:bg-pin-600
                     transition-all"/>
 
                     <Link target ="_blank" to={`/preview?thumbnail_url=${thumb.image_url}&title=${thumb.title}`}>
-                    <DownloadIcon className='size-6 bg-black/50 p-1 rounded hover:bg-pink-600 
+                    <DownloadIcon onClick={() => handleDownload(thumb.image_url!)}
+                     className='size-6 bg-black/50 p-1 rounded hover:bg-pink-600 
                     transition-all'/>
 
                     <ArrowUpRightIcon className='size-6 bg-black/50 p-1 rounded

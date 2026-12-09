@@ -28,7 +28,7 @@ const AuthContext = createContext<AuthContextProps>({
 export const AuthProvider =({children} :{children:React.ReactNode}) =>{
     
     const [user,setUser] =useState<IUser | null>(null)
-    const [isLoggedIn,setIsLoggedIn] = useState<boolean>(false)
+    const [isLoggedIn,setIsLoggedIn] = useState<boolean>(false) 
 
 
 
@@ -93,6 +93,12 @@ export const AuthProvider =({children} :{children:React.ReactNode}) =>{
             await fetchUser();
         })();
     },[])
+
+   
+
+useEffect(() => {
+    fetchUser();
+}, []);
 
     const  value: AuthContextProps ={
         user,setUser,

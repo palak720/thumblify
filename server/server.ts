@@ -53,10 +53,6 @@ app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
 });
 
-app.post('/test-api', (req, res) => {
-    console.log('TEST API HIT');
-    res.json({ message: 'Test API Working!' });
-});
 
 
 
@@ -70,6 +66,5 @@ const port = process.env.PORT || 4000;
 
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
-    //console.log("🔥 UPDATED SERVER CODE IS RUNNING 🔥");
 
 });
