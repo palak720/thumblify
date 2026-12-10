@@ -23,7 +23,7 @@ const app = express();
 
 // Middleware
 app.use(cors({
-    origin:['http://localhost:5173',"https://thumblify-012.vercel.app/"],
+    origin:['http://localhost:5173',"https://thumblify-012.vercel.app"],
     credentials:true
 })) 
 
@@ -67,7 +67,9 @@ app.use('/api/user',UserRouter)
 
 const port = process.env.PORT || 4000;
 
-app.listen(port, () => {
+/*app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
 
-});
+});*/
+
+export default app;
