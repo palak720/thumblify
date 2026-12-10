@@ -25,7 +25,9 @@ const app = express();
 app.use(cors({
     origin:['http://localhost:5173',"https://thumblify-012.vercel.app/"],
     credentials:true
-}))  
+})) 
+
+app.set('trust proxy', 1) // trust first proxy
 
 app.use(session({
     secret:process.env.SESSION_SECRET as string,
@@ -35,9 +37,9 @@ app.use(session({
     {maxAge:1000*60*60*24*7,
          httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'none',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path:'/'
-    },//15 days
+    },
     store:MongoStore.create({
         mongoUrl:process.env.MONGODB_URI as string,
         collectionName:'sessions'
