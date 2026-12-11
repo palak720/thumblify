@@ -22,12 +22,12 @@ await connectDB()
 const app = express();
 
 // Middleware
-/*app.use(cors({
+app.use(cors({
     origin:['http://localhost:5173',"https://thumblify-012.vercel.app"],
     credentials:true
-}))*/
+}))
 
-const allowedOrigins = [
+/*const allowedOrigins = [
     'http://localhost:5173',
     'https://thumblify-012.vercel.app'
 ];
@@ -37,7 +37,7 @@ app.use(cors({
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
-}));
+}));*/
 
 app.set('trust proxy', 1) // trust first proxy
 

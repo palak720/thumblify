@@ -1,4 +1,4 @@
-/*import mongoose from 'mongoose';
+import mongoose from 'mongoose';
 import dns from 'node:dns';
 
 // Fix Node.js DNS resolution on Windows
@@ -15,44 +15,8 @@ const connectDB =async() =>{
 
     }
 }
-export default connectDB;*/
-
-
-
-
-import mongoose from 'mongoose';
-
-let cachedPromise: Promise<typeof mongoose> | null = null;
-
-const connectDB = async () => {
-    try {
-        // Already connected
-        if (mongoose.connection.readyState === 1) {
-            return mongoose;
-        }
-
-        const mongoURI = process.env.MONGODB_URI;
-
-        if (!mongoURI) {
-            throw new Error('MONGODB_URI is missing');
-        }
-
-        // Reuse connection promise in warm serverless instances
-        if (!cachedPromise) {
-            cachedPromise = mongoose.connect(mongoURI);
-        }
-
-        await cachedPromise;
-
-        console.log('MongoDB connected');
-
-        return mongoose;
-
-    } catch (error) {
-        cachedPromise = null;
-        console.error('Error connecting to MongoDB:', error);
-        throw error;
-    }
-};
-
 export default connectDB;
+
+
+
+
