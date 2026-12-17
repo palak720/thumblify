@@ -234,7 +234,7 @@ if (!response.ok) {
     );
 }
 
-const uploadResult = JSON.parse(responseBody);
+/*const uploadResult = JSON.parse(responseBody);
 
         thumbnail.image_url =uploadResult.secure_url;
         thumbnail.isGenerating =false;
@@ -251,7 +251,32 @@ const uploadResult = JSON.parse(responseBody);
         return res.status(200).json({
     message: "Thumbnail Generated",
     thumbnail: thumbnail
+});*/
+
+
+
+const uploadResult = await new Promise<any>((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+        {
+            resource_type: 'image',
+            folder: 'thumblify'
+        },
+        (error, result) => {
+            if (error) {
+                reject(error);
+            } else if (!result) {
+                reject(new Error('Cloudinary upload failed'));
+            } else {
+                resolve(result);
+            }
+        }
+    );
+
+    uploadStream.end(finalBuffer);
 });
+
+console.log("Cloudinary upload successful:", uploadResult.secure_url);
+
     /*}catch(error:any){
         console.log(error);
         res.status(500).json({message:error.message});
