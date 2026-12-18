@@ -1,10 +1,3 @@
-/*import { GoogleGenAI } from "@google/genai";
-
-const ai =new GoogleGenAI({
-    apikey :process.env.GEMINI_API_KEY as string
-})
-
-export default ai;*/
 
 
 const MODEL = '@cf/black-forest-labs/flux-2-klein-4b';
@@ -13,11 +6,6 @@ const ai = {
     generateImage: async (prompt: string, aspectRatio: string = '16:9'): Promise<Buffer> => {
         const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
         const apiToken = process.env.CLOUDFLARE_API_TOKEN;
-
-        console.log('Cloudflare env check:', {
-    accountIdLoaded: Boolean(accountId),
-    apiTokenLoaded: Boolean(apiToken)
-});
 
         if (!accountId || !apiToken) {
             throw new Error('Cloudflare credentials are missing');
@@ -52,7 +40,7 @@ const ai = {
 
        const responseText = await response.text();
 
-console.log("Cloudflare AI HTTP Status:", response.status);
+
 
 let data: any;
 
@@ -70,7 +58,7 @@ if (!response.ok || !data.success || !data.result?.image) {
     );
 }
 
-console.log("Cloudflare AI image generated successfully");
+
 
 return Buffer.from(data.result.image, 'base64');
 

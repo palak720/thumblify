@@ -108,8 +108,7 @@ export const generateThumbnail = async (
         prompt += ` The thumbnail should have ${aspect_ratio || '16:9'} aspect ratio, be visually stunning, professional and designed to maximize click-through rate.`;
 
         // Generate image using Cloudflare AI
-
-        console.log("Starting Cloudflare AI generation");
+        
         const finalBuffer: Buffer = await ai.generateImage(
             prompt,
             aspect_ratio || '16:9'
@@ -119,14 +118,13 @@ export const generateThumbnail = async (
             throw new Error('AI image generation returned an empty image');
         }*/
 
-        console.log('AI image generated successfully');
-        console.log("Starting Cloudinary upload...");
+    
 
         // Upload image directly to Cloudinary
         const uploadResult = await new Promise<any>((resolve, reject) => {
 
             console.log("Cloudinary upload successful");
-            
+
             const uploadStream = cloudinary.uploader.upload_stream(
                 {
                     resource_type: 'image',
@@ -156,8 +154,6 @@ export const generateThumbnail = async (
         thumbnail.isGenerating = false;
 
         await thumbnail.save();
-
-        console.log('Thumbnail saved successfully');
 
         // Send successful response
         return res.status(200).json({

@@ -27,17 +27,6 @@ app.use(cors({
     credentials:true
 }))
 
-/*const allowedOrigins = [
-    'http://localhost:5173',
-    'https://thumblify-012.vercel.app'
-];
-
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));*/
 
 app.set('trust proxy', 1) // trust first proxy
 
@@ -73,15 +62,14 @@ app.get('/', (req: Request, res: Response) => {
 
 app.use('/api/auth', AuthRouter)
 
-//console.log('Thumbnail route registered');
 app.use('/api/thumbnail', ThumbnailRouter)
 app.use('/api/user',UserRouter)
 
 const port = process.env.PORT || 4000;
 
-/*app.listen(port, () => {
-    console.log(`Server is running at http://localhost:${port}`);
-
-});*/
-
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(port, () => {
+        console.log(`Server is running at http://localhost:${port}`);
+    });
+}
 export default app;
