@@ -50,18 +50,30 @@ const ai = {
             }
         );
 
-        const data = await response.json() as {
-            success?: boolean;
-            errors?: { message: string }[];
-            result?: { image?: string };
-        };
+       const responseText = await response.text();
 
-        if (!response.ok || !data.success || !data.result?.image) {
-            throw new Error(data.errors?.[0]?.message || 'Image generation failed');
-        }
+console.log("Cloudflare AI HTTP Status:", response.status);
 
-        return Buffer.from(data.result.image, 'base64');
+let data: any;
+
+try {
+    data = JSON.parse(responseText);
+} catch {
+    throw new Error(`Cloudflare returned invalid response. Status: ${response.status}`);
+}
+
+if (!response.ok || !data.success || !data.result?.image) {
+    console.error("Cloudflare AI Error:", data.errors);
+    throw new Error(
+        data.errors?.[0]?.message ||
+        `Cloudflare AI request failed. Status: ${response.status}`
+    );
+}
+
+console.log("Cloudflare AI image generated successfully");
+
+return Buffer.from(data.result.image, 'base64');
+
     }
 };
-
 export default ai;
